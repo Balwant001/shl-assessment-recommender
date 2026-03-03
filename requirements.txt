@@ -1,0 +1,16 @@
+fastapi
+uvicorn[standard]
+requests
+beautifulsoup4
+lxml
+pandas
+openpyxl
+numpy
+sentence-transformers
+faiss-cpu
+pydantic
+python-dotenv
+google-generativeai
+openai
+aiofiles
+httpx

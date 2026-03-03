@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SHL Assessment Recommender</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --blue:#003366;--light:#0066cc;--accent:#ff6b00;
+  --bg:#f0f4f8;--card:#fff;--border:#e2e8f0;
+  --text:#1a202c;--muted:#718096;
+  --green:#10b981;--purple:#7c3aed;--orange:#ea580c;
+}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+/* Header */
+header{background:linear-gradient(135deg,#002244,var(--blue));color:#fff;padding:0 2rem;box-shadow:0 2px 16px rgba(0,0,0,.25)}
+.hinner{max-width:1080px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:62px}
+.logo{display:flex;align-items:center;gap:12px;font-size:1.25rem;font-weight:700}
+.badge{background:var(--accent);border-radius:7px;padding:4px 11px;font-size:.95rem;font-weight:800;letter-spacing:.5px}
+.hsub{font-size:.82rem;opacity:.65;letter-spacing:.3px}
+
+/* Main */
+main{max-width:1080px;margin:0 auto;padding:2rem 1.25rem}
+
+/* Hero */
+.hero{text-align:center;margin-bottom:2rem}
+.hero h1{font-size:2rem;font-weight:800;color:var(--blue);margin-bottom:.4rem}
+.hero p{color:var(--muted);font-size:1.05rem}
+
+/* Card */
+.card{background:var(--card);border-radius:16px;padding:1.75rem 2rem;box-shadow:0 2px 16px rgba(0,0,0,.06);border:1px solid var(--border);margin-bottom:1.5rem}
+
+/* Tabs */
+.tabs{display:flex;border-radius:9px;overflow:hidden;border:1.5px solid var(--border);width:fit-content;margin-bottom:1.25rem}
+.tab{padding:8px 22px;border:none;background:#fff;cursor:pointer;font-size:.9rem;font-weight:500;color:var(--muted);transition:all .2s}
+.tab.active{background:var(--blue);color:#fff}
+.tab:hover:not(.active){background:var(--bg)}
+
+label.lbl{font-size:.9rem;font-weight:600;color:var(--text);display:block;margin-bottom:.5rem}
+textarea,input[type=url]{width:100%;border:1.5px solid var(--border);border-radius:10px;padding:13px 15px;font-size:.95rem;font-family:inherit;outline:none;background:#fafbfc;transition:border-color .2s,box-shadow .2s;resize:vertical}
+textarea{min-height:130px}
+textarea:focus,input:focus{border-color:var(--light);box-shadow:0 0 0 3px rgba(0,102,204,.1);background:#fff}
+
+/* Examples */
+.ex-label{font-size:.8rem;color:var(--muted);margin:.75rem 0 .4rem}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;border-radius:20px;padding:5px 14px;font-size:.78rem;cursor:pointer;transition:all .15s}
+.chip:hover{background:#dbeafe;border-color:var(--light)}
+
+/* Footer row */
+.row{display:flex;align-items:center;justify-content:space-between;margin-top:1.25rem;flex-wrap:wrap;gap:1rem}
+.topk{display:flex;align-items:center;gap:8px;font-size:.9rem;color:var(--muted)}
+.topk select{border:1.5px solid var(--border);border-radius:8px;padding:6px 10px;font-size:.9rem;outline:none;cursor:pointer}
+
+.btn{background:linear-gradient(135deg,var(--blue),var(--light));color:#fff;border:none;border-radius:10px;padding:12px 34px;font-size:1rem;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:8px;box-shadow:0 4px 12px rgba(0,51,102,.2);transition:opacity .2s,transform .15s}
+.btn:hover{opacity:.9;transform:translateY(-1px)}
+.btn:active{transform:translateY(0)}
+.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+
+/* Loading */
+.loading{text-align:center;padding:3rem;display:none}
+.spin{width:46px;height:46px;border:4px solid var(--border);border-top-color:var(--blue);border-radius:50%;animation:spin .85s linear infinite;margin:0 auto 1rem}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Error */
+.error{background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:1rem 1.25rem;color:#dc2626;display:none;margin-bottom:1rem}
+
+/* Results */
+.results{display:none}
+.rhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:.5rem}
+.rtitle{font-size:1.2rem;font-weight:700;color:var(--blue)}
+.rbadge{background:var(--blue);color:#fff;border-radius:20px;padding:3px 14px;font-size:.85rem;font-weight:600}
+
+/* Legend */
+.legend{background:#f8fafc;border:1px solid var(--border);border-radius:11px;padding:.9rem 1.25rem;margin-bottom:1.25rem}
+.ltitle{font-size:.8rem;font-weight:600;color:var(--muted);margin-bottom:.6rem}
+.litems{display:flex;flex-wrap:wrap;gap:8px}
+.li{display:flex;align-items:center;gap:5px;font-size:.77rem}
+.lcode{width:21px;height:21px;background:var(--blue);color:#fff;border-radius:4px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.72rem}
+
+/* Assessment grid */
+.grid{display:grid;gap:.9rem}
+.acard{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.2rem 1.4rem;display:grid;grid-template-columns:40px 1fr auto;gap:1rem;align-items:start;box-shadow:0 1px 5px rgba(0,0,0,.05);transition:box-shadow .2s,transform .15s}
+.acard:hover{box-shadow:0 4px 18px rgba(0,51,102,.1);transform:translateY(-1px)}
+.rank{width:38px;height:38px;background:linear-gradient(135deg,var(--blue),var(--light));color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.9rem;flex-shrink:0}
+.aname{font-size:.98rem;font-weight:700;color:var(--blue);margin-bottom:5px;word-break:break-word}
+.aurl{font-size:.78rem;color:var(--muted);word-break:break-all;margin-bottom:7px}
+.ameta{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.tag{border-radius:6px;padding:3px 9px;font-size:.73rem;font-weight:600}
+.ttype{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe}
+.tremote{background:#f0fdf4;color:#16a34a;border:1px solid #bbf7d0}
+.tadapt{background:#fff7ed;color:var(--orange);border:1px solid #fed7aa}
+.tdur{background:#f5f3ff;color:var(--purple);border:1px solid #ddd6fe}
+.adesc{font-size:.82rem;color:var(--muted);margin-top:6px;line-height:1.5}
+.viewbtn{background:#fff;color:var(--blue);border:1.5px solid var(--blue);border-radius:8px;padding:7px 15px;font-size:.83rem;font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap;transition:all .15s;flex-shrink:0}
+.viewbtn:hover{background:var(--blue);color:#fff}
+
+.apinote{background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:.9rem 1.25rem;margin-top:1.5rem;font-size:.83rem;color:var(--muted)}
+.apinote code{background:#e5e7eb;border-radius:4px;padding:2px 5px;font-family:monospace;color:var(--text)}
+
+@media(max-width:600px){
+  .acard{grid-template-columns:36px 1fr}
+  .viewbtn{grid-column:1/-1}
+  .hero h1{font-size:1.5rem}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hinner">
+    <div class="logo"><div class="badge">SHL</div>Assessment Recommender</div>
+    <div class="hsub">AI · RAG · Vector Search</div>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <h1>Find the Right Assessment, Instantly</h1>
+    <p>Paste a job description or type a query — get intelligent SHL recommendations in seconds.</p>
+  </div>
+
+  <div class="card">
+    <div class="tabs">
+      <button class="tab active" id="ttxt" onclick="switchTab('text')">📝 Text / JD</button>
+      <button class="tab" id="turl" onclick="switchTab('url')">🔗 URL</button>
+    </div>
+
+    <div id="ptxt">
+      <label class="lbl" for="qin">Job Description or Query</label>
+      <textarea id="qin" placeholder="e.g. I am hiring Java developers who can collaborate with business teams. Max 40 minutes."></textarea>
+    </div>
+    <div id="purl" style="display:none">
+      <label class="lbl" for="uin">Job Description URL</label>
+      <input type="url" id="uin" placeholder="https://example.com/job-description"/>
+    </div>
+
+    <div class="ex-label">Try an example:</div>
+    <div class="chips">
+      <span class="chip" onclick="eg('I am hiring for Java developers who can also collaborate effectively with my business teams. Looking for an assessment that can be completed in 40 minutes.')">Java Dev (40 min)</span>
+      <span class="chip" onclick="eg('Looking to hire mid-level professionals proficient in Python, SQL and JavaScript. Max 60 minutes.')">Python/SQL/JS</span>
+      <span class="chip" onclick="eg('I am hiring for an analyst and want applications screened using Cognitive and personality tests within 45 mins.')">Analyst - Cognitive+Personality</span>
+      <span class="chip" onclick="eg('Need a Java developer who is good in collaborating with external teams and stakeholders.')">Java + Soft Skills</span>
+      <span class="chip" onclick="eg('I want to hire Customer support executives who are expert in English communication.')">Customer Support</span>
+      <span class="chip" onclick="eg('I am looking for new graduates for my sales team, suggest a 30 min assessment.')">Sales Graduate</span>
+    </div>
+
+    <div class="row">
+      <div class="topk">
+        Show
+        <select id="topk">
+          <option value="5">5</option>
+          <option value="7">7</option>
+          <option value="10" selected>10</option>
+        </select>
+        results
+      </div>
+      <button class="btn" id="gbtn" onclick="go()">🔍 Get Recommendations</button>
+    </div>
+  </div>
+
+  <div class="error" id="err"></div>
+  <div class="loading" id="load"><div class="spin"></div><div style="color:var(--muted)">Analysing query and retrieving best assessments…</div></div>
+
+  <div class="results" id="res">
+    <div class="rhead">
+      <div class="rtitle">Recommended Assessments</div>
+      <div class="rbadge" id="rcnt">0 results</div>
+    </div>
+    <div class="legend">
+      <div class="ltitle">Test Type Legend</div>
+      <div class="litems">
+        <div class="li"><div class="lcode">A</div>Ability &amp; Aptitude</div>
+        <div class="li"><div class="lcode">B</div>Biodata &amp; SJT</div>
+        <div class="li"><div class="lcode">C</div>Competencies</div>
+        <div class="li"><div class="lcode">D</div>Development &amp; 360</div>
+        <div class="li"><div class="lcode">E</div>Exercises</div>
+        <div class="li"><div class="lcode">K</div>Knowledge &amp; Skills</div>
+        <div class="li"><div class="lcode">P</div>Personality &amp; Behavior</div>
+        <div class="li"><div class="lcode">S</div>Simulations</div>
+      </div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <div class="apinote">
+    <strong>API:</strong>&nbsp;
+    <code>GET /health</code>&nbsp;|&nbsp;
+    <code>POST /recommend</code> body: <code>{"query":"...","top_k":10}</code>&nbsp;|&nbsp;
+    <code>GET /docs</code> for Swagger UI
+  </div>
+</main>
+
+<script>
+const API = window.location.origin.match(/localhost|127\.0\.0\.1/) ? 'http://localhost:8000' : window.location.origin;
+let tab = 'text';
+
+function switchTab(t){
+  tab=t;
+  document.getElementById('ttxt').classList.toggle('active',t==='text');
+  document.getElementById('turl').classList.toggle('active',t==='url');
+  document.getElementById('ptxt').style.display=t==='text'?'':'none';
+  document.getElementById('purl').style.display=t==='url'?'':'none';
+}
+
+function eg(txt){switchTab('text');document.getElementById('qin').value=txt;}
+
+async function go(){
+  const q = tab==='text' ? document.getElementById('qin').value.trim() : document.getElementById('uin').value.trim();
+  if(!q){showErr('Please enter a query or URL.');return;}
+  const k = +document.getElementById('topk').value;
+  setLoad(true); hideErr(); hideRes();
+  try{
+    const r = await fetch(`${API}/recommend`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:q,top_k:k})});
+    if(!r.ok){const e=await r.json();throw new Error(e.detail||`Error ${r.status}`);}
+    const d = await r.json();
+    render(d.recommended_assessments);
+  }catch(e){showErr('Error: '+e.message);}
+  finally{setLoad(false);}
+}
+
+function render(list){
+  if(!list||!list.length){showErr('No assessments found. Try rephrasing.');return;}
+  document.getElementById('rcnt').textContent=`${list.length} result${list.length!==1?'s':''}`;
+  document.getElementById('grid').innerHTML=list.map((a,i)=>{
+    const name = a.url.split('/').filter(Boolean).pop().replace(/-/g,' ').replace(/\bnew\b/gi,'').trim().replace(/\b\w/g,c=>c.toUpperCase())||a.url;
+    const types=(a.test_type||[]).map(t=>`<span class="tag ttype">${h(t)}</span>`).join('');
+    const dur=a.duration?`<span class="tag tdur">⏱ ${a.duration} min</span>`:'';
+    const rem=a.remote_testing==='Yes'?`<span class="tag tremote">🌐 Remote</span>`:'';
+    const adp=a.adaptive_support==='Yes'?`<span class="tag tadapt">⚡ Adaptive</span>`:'';
+    const desc=a.description?`<div class="adesc">${h(a.description.substring(0,160))}${a.description.length>160?'…':''}</div>`:'';
+    return`<div class="acard">
+      <div class="rank">${i+1}</div>
+      <div>
+        <div class="aname">${h(name)}</div>
+        <div class="aurl">${h(a.url)}</div>
+        <div class="ameta">${types}${dur}${rem}${adp}</div>
+        ${desc}
+      </div>
+      <a class="viewbtn" href="${h(a.url)}" target="_blank" rel="noopener">View →</a>
+    </div>`;
+  }).join('');
+  document.getElementById('res').style.display='';
+  document.getElementById('res').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function setLoad(on){document.getElementById('load').style.display=on?'':'none';document.getElementById('gbtn').disabled=on;}
+function showErr(m){const e=document.getElementById('err');e.textContent=m;e.style.display='';}
+function hideErr(){document.getElementById('err').style.display='none';}
+function hideRes(){document.getElementById('res').style.display='none';}
+function h(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter')go();});
+</script>
+</body>
+</html>
